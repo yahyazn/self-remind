@@ -20,6 +20,6 @@ env:
   CACHE_STORE: database
   QUEUE_CONNECTION: sync
   SESSION_SECURE_COOKIE: "true"
-  SHOW_DEMO_ACCOUNT: "true"
-  SEED_DEMO: "true"
+  SHOW_DEMO_ACCOUNT: "false"
+  SEED_DEMO: "false"
   REMINDER_WINDOW_MINUTES: "5"

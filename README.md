@@ -83,6 +83,8 @@ Uppcoder mengisi `APP_KEY` dan kredensial `DB_*`; jangan menimpanya dengan nilai
 
 Untuk alwaysdata Free, panduan alternatif ada di [docs/deployment-alwaysdata.md](docs/deployment-alwaysdata.md). Di alwaysdata, scheduler memakai cron setiap menit dengan `php artisan schedule:run`; jangan memakai `schedule:work` di paket Free.
 
+Konfigurasi Anybuild dan manifest Wasmer tersedia di root repo. Untuk deployment Wasmer dengan data nyata, ikuti [docs/deployment-wasmer.md](docs/deployment-wasmer.md); akun demo dinonaktifkan pada `app.yaml`.
+
 ## Notifikasi HP (Web Push)
 
 Web Push memerlukan HTTPS di HP (kecuali `localhost`). Untuk demo di Android, gunakan Cloudflare Tunnel.

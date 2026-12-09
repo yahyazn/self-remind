@@ -19,6 +19,7 @@ build = php_build(
     extra_use_deps = [dep("composer")],
     after_build = [
         env(COMPOSER_HOME = "/tmp", COMPOSER_FUND = "0", COMPOSER_ALLOW_SUPERUSER = "1"),
+        run("mkdir -p bootstrap/cache"),
         run("composer install --no-dev --optimize-autoloader --no-interaction", group = "install"),
     ],
     extra_ignore = [
