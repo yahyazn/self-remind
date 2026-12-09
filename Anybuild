@@ -1,32 +1,46 @@
 # Anybuild: Laravel build + PHPix serve for Wasmer Edge (Hobby).
-# Keep prepare empty so config is not cached with build-time env.
+# Assets are committed, so no Node toolchain is needed.
 load("//anybuild:services.bzl", "mysql")
-load("//anybuild/tools:laravel.bzl", "laravel_build", "laravel_config")
-load("//anybuild/tools:php.bzl", "php_serve")
+load("//anybuild/tools:laravel.bzl", "laravel_config")
+load("//anybuild/tools:php.bzl", "php_build", "php_serve")
 
 config = laravel_config(
     schema = 1,
-    node_package_manager = "npm",
-    node_version = "24",
-    npm_version = "11",
     php_framework = "laravel",
-    composer_enable = True,
-    composer_build_script = "post-update-cmd",
+    composer_enable = False,
     php_version = "8.3.29",
     php_public_dir = "public",
     phpix = True,
     services = [mysql()],
 )
 
-build = laravel_build(config)
+build = php_build(
+    config,
+    extra_use_deps = [dep("composer")],
+    after_build = [
+        env(COMPOSER_HOME = "/tmp", COMPOSER_FUND = "0", COMPOSER_ALLOW_SUPERUSER = "1"),
+        run("composer install --no-dev --optimize-autoloader --no-interaction", group = "install"),
+    ],
+    extra_ignore = [
+        "vendor",
+        ".env",
+        ".anybuild",
+        "node_modules",
+        "database/database.sqlite",
+        "storage/framework",
+        "storage/logs",
+        "bootstrap/cache",
+        "public/hot",
+    ],
+)
 
 php_serve(
     config,
     build,
-    name = "ingat-aja",
+    name = "self-remind",
     prepare = [
         workdir(build.app.serve_path),
-        run("test -f .env || cp .env.example .env"),
+        run("cp .env.example .env"),
         run("mkdir -p storage/framework/{sessions,views,cache,testing} storage/logs bootstrap/cache"),
         # Cache only build-safe artifacts; config:cache would bake build-time env in.
         run("php artisan event:cache"),

@@ -1,5 +1,5 @@
 kind: wasmer.io/App.v0
-name: ingat-aja
+name: self-remind
 owner: yahyazn
 package: .
 capabilities:
@@ -9,9 +9,10 @@ locality:
   regions:
     - fr-roub1
 env:
+  APP_NAME: IngatAja
   APP_ENV: production
   APP_DEBUG: "false"
-  APP_URL: https://ingat-aja-yahyazn.wasmer.app
+  APP_URL: https://self-remind-yahyazn.wasmer.app
   APP_TIMEZONE: Asia/Jakarta
   LOG_CHANNEL: stderr
   DB_CONNECTION: mysql
