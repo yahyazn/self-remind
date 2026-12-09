@@ -11,20 +11,26 @@ class CreateAdmin extends Command
     protected $signature = 'ingataja:create-admin
         {--name= : Nama admin}
         {--username= : Username admin}
-        {--email= : Email admin}';
+        {--email= : Email admin}
+        {--password= : Password admin}';
 
     protected $description = 'Membuat akun admin production';
 
     public function handle(): int
     {
+        $password = $this->option('password') ?: config('app.admin_password');
+        $interactivePassword = blank($password);
+
         $data = [
-            'name' => $this->option('name') ?: $this->ask('Nama admin'),
-            'username' => $this->option('username') ?: $this->ask('Username admin'),
-            'email' => $this->option('email') ?: $this->ask('Email admin'),
-            'password' => $this->secret('Password admin (minimal 12 karakter)'),
+            'name' => $this->option('name') ?: config('app.admin_name') ?: $this->ask('Nama admin'),
+            'username' => $this->option('username') ?: config('app.admin_username') ?: $this->ask('Username admin'),
+            'email' => $this->option('email') ?: config('app.admin_email') ?: $this->ask('Email admin'),
+            'password' => $password ?: $this->secret('Password admin (minimal 12 karakter)'),
         ];
 
-        $data['password_confirmation'] = $this->secret('Ulangi password admin');
+        $data['password_confirmation'] = $interactivePassword
+            ? $this->secret('Ulangi password admin')
+            : $data['password'];
 
         $validator = Validator::make($data, [
             'name' => ['required', 'string', 'max:100'],

@@ -15,6 +15,20 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'cron_token' => env('CRON_TOKEN'),
+
+    'reminder_window_minutes' => (int) env('REMINDER_WINDOW_MINUTES', 5),
+
+    'seed_demo' => (bool) env('SEED_DEMO', false),
+
+    'admin_name' => env('ADMIN_NAME'),
+
+    'admin_username' => env('ADMIN_USERNAME'),
+
+    'admin_email' => env('ADMIN_EMAIL'),
+
+    'admin_password' => env('ADMIN_PASSWORD'),
+
     'show_demo_account' => (bool) env('SHOW_DEMO_ACCOUNT', false),
 
     'demo_username' => env('DEMO_USERNAME', 'demo'),

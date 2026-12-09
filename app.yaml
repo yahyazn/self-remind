@@ -1,0 +1,24 @@
+kind: wasmer.io/App.v0
+name: ingat-aja
+owner: yahyazn
+package: .
+capabilities:
+  database:
+    engine: mysql
+locality:
+  regions:
+    - fr-roub1
+env:
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_URL: https://ingat-aja-yahyazn.wasmer.app
+  APP_TIMEZONE: Asia/Jakarta
+  LOG_CHANNEL: stderr
+  DB_CONNECTION: mysql
+  SESSION_DRIVER: database
+  CACHE_STORE: database
+  QUEUE_CONNECTION: sync
+  SESSION_SECURE_COOKIE: "true"
+  SHOW_DEMO_ACCOUNT: "true"
+  SEED_DEMO: "true"
+  REMINDER_WINDOW_MINUTES: "5"
