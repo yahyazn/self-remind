@@ -12,7 +12,7 @@ env:
   APP_NAME: IngatAja
   APP_ENV: production
   APP_DEBUG: "false"
-  APP_URL: https://self-remind-yahyazn.wasmer.app
+  APP_URL: https://self-remind.wasmer.app
   APP_TIMEZONE: Asia/Jakarta
   LOG_CHANNEL: stderr
   DB_CONNECTION: mysql
