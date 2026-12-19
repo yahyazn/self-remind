@@ -41,7 +41,32 @@ Perintah gabungan tersebut menjalankan migrasi dan membuat admin. Dengan `SEED_D
 
 Pengingat memerlukan scheduler. Atur scheduler Wasmer untuk menjalankan `php artisan schedule:run` setiap menit. Jika paket/runtime Wasmer yang dipakai tidak menyediakan scheduler, pengingat otomatis belum siap; jangan menganggap konfigurasi aplikasi saja sudah menjalankannya.
 
-Web Push bersifat opsional. Jika digunakan, buat VAPID key satu kali dan simpan `VAPID_PRIVATE_KEY` serta `VAPID_PUBLIC_KEY` di environment Wasmer. Jangan mengganti key setelah klien mendaftar untuk menerima notifikasi.
+Web Push berfungsi jika VAPID key diisi sebagai secret aplikasi Wasmer:
+
+```text
+VAPID_SUBJECT=mailto:admin@domain-anda
+VAPID_PUBLIC_KEY=...
+VAPID_PRIVATE_KEY=...
+```
+
+Buat key satu kali dengan `php artisan webpush:vapid` di mesin lokal (jangan di-commit), lalu salin ketiga nilai ke dashboard Wasmer. Jangan mengganti key setelah klien mendaftar untuk menerima notifikasi. Setelah push ke `main`, jalankan migrasi produksi:
+
+```bash
+php artisan migrate --force
+```
+
+Migrasi `2026_12_20_000001_add_personal_ownership_to_school_data` menambahkan kepemilikan pribadi untuk tugas, kegiatan, dan jadwal pelajaran.
+
+Untuk scheduler, opsi yang tersedia:
+
+- Jika runtime Wasmer mendukung cron/scheduler, jalankan `php artisan schedule:run` setiap menit.
+- Alternatif tanpa scheduler: panggil endpoint cron dengan header `X-Cron-Token` (samakan dengan secret `CRON_TOKEN`):
+  - `GET /internal/cron/schedule` setiap menit untuk notifikasi jadwal pelajaran.
+  - `GET /internal/cron/routine` setiap menit untuk pengingat jadwal harian.
+  - `GET /internal/cron/reminders` setiap jam untuk pengingat tugas dan kegiatan.
+  - `GET /internal/cron/setup` hanya saat setup awal, jangan dijadwalkan rutin.
+
+Tanpa scheduler yang berjalan, pengingat otomatis dan Web Push tidak akan terkirim meskipun konfigurasi aplikasi sudah benar.
 
 ## 5. Pemeriksaan sebelum membuka akses
 

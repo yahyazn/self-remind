@@ -15,3 +15,7 @@ Schedule::command('ingataja:send-reminders')
 Schedule::command('ingataja:send-routine-reminders')
     ->everyMinute()
     ->withoutOverlapping();
+
+Schedule::command('ingataja:send-schedule-reminders')
+    ->everyMinute()
+    ->withoutOverlapping();

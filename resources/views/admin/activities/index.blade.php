@@ -3,7 +3,7 @@
 @section('title', 'Kegiatan Sekolah')
 
 @section('content')
-    <x-page-header title="Kegiatan Sekolah" description="Kelola kegiatan akademik, ekstrakurikuler, dan acara sekolah.">
+    <x-page-header title="Kegiatan" description="Kelola kegiatan sekolah dan kegiatan pribadi klien.">
         <x-slot:actions>
             <a href="{{ route('admin.activities.create') }}"
                class="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-sky-700">
@@ -56,7 +56,12 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
                             <x-badge tone="emerald">{{ $activity->category_label }}</x-badge>
-                            <span class="text-xs font-bold text-slate-500">{{ $activity->schoolClass?->label ?? 'Semua kelas' }}</span>
+                            @if ($activity->user_id)
+                                <x-badge tone="violet">Pribadi</x-badge>
+                                <span class="text-xs font-bold text-slate-500">{{ $activity->user?->name ?? 'Klien terhapus' }}</span>
+                            @else
+                                <span class="text-xs font-bold text-slate-500">{{ $activity->schoolClass?->label ?? 'Semua kelas' }}</span>
+                            @endif
                         </div>
                         <h3 class="mt-1.5 font-extrabold text-slate-900">{{ $activity->title }}</h3>
                         <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">

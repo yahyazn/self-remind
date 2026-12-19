@@ -87,18 +87,18 @@ flowchart LR
 
 - Aktor: admin.
 - Alur: admin memilih kelas, mata pelajaran, hari, jam mulai/selesai, ruang, dan guru.
-- Aturan: satu kelas tidak boleh memiliki dua jadwal dengan jam mulai sama pada hari yang sama; jam selesai harus setelah jam mulai.
+- Aturan: satu kelas tidak boleh memiliki dua jadwal dengan jam mulai sama pada hari yang sama; jam selesai harus setelah jam mulai. Klien dapat menambah jadwal pelajaran pribadi dengan nama mapel bebas; jadwal pribadi hanya terlihat oleh pemilik dan admin.
 
 ### UC-05 Kelola tugas dan pantau progres
 
 - Aktor: admin.
 - Alur: admin membuat tugas untuk kelas tertentu dengan tenggat; halaman progres menampilkan klien yang sudah dan belum menyelesaikan.
-- Aturan: tugas hanya terlihat oleh klien di kelas tujuan.
+- Aturan: tugas kelas hanya terlihat oleh klien di kelas tujuan. Klien dapat membuat tugas pribadi; tugas pribadi hanya terlihat oleh pemilik dan admin, dan hanya pemilik yang dapat menandai selesai. Admin dapat melihat, mengedit, dan menghapus data pribadi tanpa mengubah pemiliknya.
 
 ### UC-06 Kelola kegiatan
 
 - Aktor: admin.
-- Alur: admin membuat kegiatan untuk semua kelas atau kelas tertentu, termasuk kategori, lokasi, waktu, dan deskripsi.
+- Alur: admin membuat kegiatan untuk semua kelas atau kelas tertentu, termasuk kategori, lokasi, waktu, dan deskripsi. Klien juga dapat mengelola kegiatan pribadi.
 
 ### UC-07 Kelola pengumuman dan kirim notifikasi
 
@@ -114,7 +114,7 @@ flowchart LR
 
 - Aktor: klien.
 - Alur: klien menekan tombol lingkaran pada tugas. Sistem mencatat `task_completions`; menekan lagi membatalkan tanda selesai.
-- Aturan: klien hanya dapat menandai tugas kelasnya sendiri.
+- Aturan: klien hanya dapat menandai tugas kelasnya sendiri atau tugas pribadinya.
 
 ### UC-10 Aktifkan notifikasi HP
 

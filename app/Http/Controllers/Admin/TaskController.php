@@ -19,7 +19,7 @@ class TaskController extends Controller
         $status = $request->string('status')->toString();
         $search = $request->string('search')->toString();
 
-        $tasks = Task::with(['schoolClass', 'subject'])
+        $tasks = Task::with(['schoolClass', 'subject', 'user'])
             ->withCount('completions')
             ->when($classId, fn ($query) => $query->where('school_class_id', $classId))
             ->when($search !== '', fn ($query) => $query->where('title', 'like', "%{$search}%"))
@@ -60,6 +60,8 @@ class TaskController extends Controller
 
     public function edit(Task $task): View
     {
+        $task->loadMissing('user');
+
         return view('admin.tasks.form', [
             'task' => $task,
             'classes' => $this->classes(),
@@ -69,7 +71,11 @@ class TaskController extends Controller
 
     public function update(Request $request, Task $task): RedirectResponse
     {
-        $task->update($this->validated($request));
+        if ($task->user_id !== null) {
+            $task->update($this->validatedPersonal($request));
+        } else {
+            $task->update($this->validated($request));
+        }
 
         return redirect()->route('admin.tasks.index')->with('success', 'Tugas berhasil diperbarui.');
     }
@@ -83,13 +89,19 @@ class TaskController extends Controller
 
     public function progress(Task $task): View
     {
-        $task->load(['schoolClass', 'subject', 'completions.user']);
+        $task->load(['schoolClass', 'subject', 'user', 'completions.user']);
 
-        $students = User::where('role', User::ROLE_STUDENT)
-            ->where('school_class_id', $task->school_class_id)
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get();
+        if ($task->user_id !== null) {
+            $students = User::whereKey($task->user_id)
+                ->where('role', User::ROLE_STUDENT)
+                ->get();
+        } else {
+            $students = User::where('role', User::ROLE_STUDENT)
+                ->where('school_class_id', $task->school_class_id)
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get();
+        }
 
         $completedIds = $task->completions->pluck('user_id')->all();
         $completed = count(array_intersect($students->pluck('id')->all(), $completedIds));
@@ -117,6 +129,23 @@ class TaskController extends Controller
         ]);
 
         return $data;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validatedPersonal(Request $request): array
+    {
+        return $request->validate([
+            'title' => ['required', 'string', 'max:150'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'subject_id' => ['nullable', 'integer', 'exists:subjects,id'],
+            'due_at' => ['required', 'date'],
+        ], [
+            'title.required' => 'Judul tugas wajib diisi.',
+            'subject_id.exists' => 'Mata pelajaran tidak ditemukan.',
+            'due_at.required' => 'Tenggat waktu wajib diisi.',
+        ]);
     }
 
     private function classes()

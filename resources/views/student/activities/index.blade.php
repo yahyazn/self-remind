@@ -3,7 +3,15 @@
 @section('title', 'Kegiatan')
 
 @section('content')
-    <x-page-header title="Kegiatan Sekolah" description="Ikuti kegiatan akademik dan acara sekolah yang seru." />
+    <x-page-header title="Kegiatan" description="Ikuti kegiatan sekolah dan kegiatan pribadimu.">
+        <x-slot:actions>
+            <a href="{{ route('student.activities.create') }}"
+               class="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-extrabold text-white hover:bg-sky-700">
+                <x-heroicon-o-plus class="size-5" aria-hidden="true" />
+                Tambah kegiatan
+            </a>
+        </x-slot:actions>
+    </x-page-header>
 
     @php
         $statusOptions = [
@@ -50,7 +58,7 @@
     @if ($activities->isEmpty())
         <x-empty-state icon="sparkles"
                        :title="$status === 'past' ? 'Belum ada kegiatan yang lewat' : 'Belum ada kegiatan'"
-                       message="Kegiatan baru akan muncul di sini. Cek lagi nanti, ya." />
+                       message="Kegiatan sekolah atau kegiatan pribadimu akan muncul di sini." />
     @else
         <div class="space-y-3">
             @foreach ($activities as $activity)
@@ -64,8 +72,12 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
                             <x-badge tone="emerald">{{ $activity->category_label }}</x-badge>
-                            @if (! $activity->school_class_id)
+                            @if ($activity->user_id)
+                                <x-badge tone="violet">Pribadi</x-badge>
+                            @elseif (! $activity->school_class_id)
                                 <x-badge tone="sky">Semua kelas</x-badge>
+                            @else
+                                <x-badge tone="sky">{{ $activity->schoolClass?->label }}</x-badge>
                             @endif
                         </div>
                         <h3 class="mt-1.5 font-extrabold text-slate-900">{{ $activity->title }}</h3>
@@ -87,6 +99,25 @@
                         </p>
                         @if ($activity->description)
                             <p class="mt-1.5 text-sm text-slate-600">{{ $activity->description }}</p>
+                        @endif
+                        @if ($activity->user_id)
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                <a href="{{ route('student.activities.edit', $activity) }}"
+                                   class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-700 hover:bg-slate-50">
+                                    <x-heroicon-o-pencil-square class="size-4" aria-hidden="true" />
+                                    Edit
+                                </a>
+                                <form method="POST" action="{{ route('student.activities.destroy', $activity) }}"
+                                      onsubmit="return confirm('Hapus kegiatan pribadi ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                            class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-extrabold text-rose-600 hover:bg-rose-50">
+                                        <x-heroicon-o-trash class="size-4" aria-hidden="true" />
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
                         @endif
                     </div>
                 </article>

@@ -3,7 +3,15 @@
 @section('title', 'Tugas')
 
 @section('content')
-    <x-page-header title="Tugas" description="Tandai tugas yang sudah selesai agar progres belajarmu tercatat." />
+    <x-page-header title="Tugas" description="Tandai tugas yang sudah selesai agar progres belajarmu tercatat.">
+        <x-slot:actions>
+            <a href="{{ route('student.tasks.create') }}"
+               class="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-extrabold text-white hover:bg-sky-700">
+                <x-heroicon-o-plus class="size-5" aria-hidden="true" />
+                Tambah tugas
+            </a>
+        </x-slot:actions>
+    </x-page-header>
 
     @php
         $tabs = [
@@ -38,13 +46,14 @@
     @if ($tasks->isEmpty())
         <x-empty-state icon="clipboard-document-check"
                        :title="$status === 'selesai' ? 'Belum ada tugas selesai' : 'Tidak ada tugas di sini'"
-                       :message="$status === 'terlambat' ? 'Bagus! Tidak ada tugas yang terlambat.' : 'Tugas baru dari gurumu akan muncul di halaman ini.'" />
+                       :message="$status === 'terlambat' ? 'Bagus! Tidak ada tugas yang terlambat.' : 'Tugas baru dari gurumu atau tugas pribadimu akan muncul di halaman ini.'" />
     @else
         <div class="space-y-3">
             @foreach ($tasks as $task)
                 @php
                     $done = $task->completions->isNotEmpty();
                     $late = ! $done && $task->due_at->isPast();
+                    $isPersonal = $task->user_id !== null;
                 @endphp
                 <article @class([
                     'rounded-2xl border bg-white p-4 shadow-sm sm:p-5',
@@ -68,6 +77,9 @@
                                     'text-slate-400 line-through' => $done,
                                     'text-slate-900' => ! $done,
                                 ])>{{ $task->title }}</h3>
+                                @if ($isPersonal)
+                                    <x-badge tone="violet">Pribadi</x-badge>
+                                @endif
                                 @if ($done)
                                     <x-badge tone="emerald">Selesai</x-badge>
                                 @elseif ($late)
@@ -102,6 +114,26 @@
                             <p class="mt-2 text-[11px] font-semibold text-slate-400">
                                 {{ $done ? 'Ketuk lingkaran untuk membatalkan tanda selesai.' : 'Ketuk lingkaran jika tugas sudah dikerjakan.' }}
                             </p>
+
+                            @if ($isPersonal)
+                                <div class="mt-2 flex flex-wrap gap-2">
+                                    <a href="{{ route('student.tasks.edit', $task) }}"
+                                       class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-700 hover:bg-slate-50">
+                                        <x-heroicon-o-pencil-square class="size-4" aria-hidden="true" />
+                                        Edit
+                                    </a>
+                                    <form method="POST" action="{{ route('student.tasks.destroy', $task) }}"
+                                          onsubmit="return confirm('Hapus tugas pribadi ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                                class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-extrabold text-rose-600 hover:bg-rose-50">
+                                            <x-heroicon-o-trash class="size-4" aria-hidden="true" />
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </article>

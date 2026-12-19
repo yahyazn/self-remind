@@ -51,15 +51,16 @@ Warna mata pelajaran disimpan pada kolom `subjects.color` dan ditampilkan melalu
 - Data klien: daftar, tambah, edit, aktif/nonaktif, reset password, hapus.
 - Kelas, mata pelajaran, jadwal, kegiatan, tugas, pengumuman: CRUD dengan tabel responsif.
 - Jadwal harian: daftar rutinitas per klien, tambah/edit, aktif/nonaktif, dan pengaturan pengingat.
-- Progres tugas: ringkasan klien yang sudah/belum selesai.
+- Jadwal pelajaran: jadwal kelas dan jadwal pribadi klien (badge Pribadi beserta nama pemilik).
+- Progres tugas: ringkasan klien yang sudah/belum selesai; tugas pribadi menampilkan pemiliknya.
 
 ### Klien
 
 - Beranda: sapaan, progres tugas, jadwal hari ini, kegiatan terdekat, pengumuman, banner push.
-- Jadwal: jadwal mingguan per hari dengan warna mapel.
-- Jadwal harian: timeline rutinitas, penanda kegiatan sekarang/berikutnya, dan info pengingat.
-- Tugas: daftar tugas, filter status, tombol selesai/batal.
-- Kegiatan: kartu kegiatan mendatang dan yang sudah lewat.
+- Jadwal: jadwal kelas dan jadwal pribadi per hari dengan warna mapel; tombol tambah/edit/hapus untuk jadwal pribadi.
+- Jadwal harian: timeline rutinitas, penanda kegiatan sekarang/berikutnya, info pengingat, serta tombol tambah/edit/nonaktifkan/hapus.
+- Tugas: daftar tugas kelas dan pribadi, filter status, tombol selesai/batal, serta tambah/edit/hapus tugas pribadi.
+- Kegiatan: kartu kegiatan sekolah dan pribadi mendatang/lewat, dengan tambah/edit/hapus untuk kegiatan pribadi.
 - Kalender: grid bulanan, agenda tanggal terpilih.
 - Notifikasi: daftar notifikasi, tautan aksi, tandai semua dibaca.
 

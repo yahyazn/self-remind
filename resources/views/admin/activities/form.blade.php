@@ -4,9 +4,10 @@
 
 @section('content')
     <x-page-header :title="$activity ? 'Edit Kegiatan' : 'Tambah Kegiatan'"
-                   description="Kegiatan dapat ditujukan untuk semua kelas atau kelas tertentu." />
+                   :description="$activity?->user_id ? 'Kegiatan pribadi klien. Pemilik kegiatan tidak dapat diubah.' : 'Kegiatan dapat ditujukan untuk semua kelas atau kelas tertentu.'" />
 
     @php
+        $isPersonal = $activity?->user_id !== null;
         $classOptions = $classes->mapWithKeys(fn ($class) => [$class->id => $class->label])->all()
     @endphp
 
@@ -20,12 +21,19 @@
 
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="grid gap-4 sm:grid-cols-2">
+                @if ($isPersonal)
+                    <div class="rounded-xl border border-violet-200 bg-violet-50 p-3 text-sm font-semibold text-violet-800 sm:col-span-2">
+                        Kegiatan pribadi milik <strong>{{ $activity->user?->name ?? 'Klien terhapus' }}</strong>.
+                    </div>
+                @endif
                 <x-form.input name="title" label="Judul kegiatan" :value="$activity?->title" required
                               placeholder="Contoh: Peringatan Hari Pahlawan" class="sm:col-span-2" />
                 <x-form.select name="category" label="Kategori" :options="\App\Models\Activity::CATEGORIES"
                                :value="$activity?->category ?? 'akademik'" required />
-                <x-form.select name="school_class_id" label="Kelas" :options="$classOptions"
-                               :value="$activity?->school_class_id" placeholder="Semua kelas" />
+                @unless ($isPersonal)
+                    <x-form.select name="school_class_id" label="Kelas" :options="$classOptions"
+                                   :value="$activity?->school_class_id" placeholder="Semua kelas" />
+                @endunless
                 <x-form.input name="location" label="Lokasi" :value="$activity?->location"
                               placeholder="Contoh: Lapangan sekolah" class="sm:col-span-2" />
                 <x-form.input name="starts_at" type="datetime-local" label="Mulai" required

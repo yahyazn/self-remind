@@ -77,13 +77,35 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 Route::middleware(['auth', 'role:student'])->prefix('klien')->name('student.')->group(function () {
     Route::get('/', StudentDashboard::class)->name('dashboard');
 
-    Route::get('jadwal', StudentScheduleController::class)->name('schedule');
-    Route::get('jadwal-harian', StudentRoutineController::class)->name('routines.index');
+    Route::get('jadwal', [StudentScheduleController::class, 'index'])->name('schedule');
+    Route::get('jadwal/tambah', [StudentScheduleController::class, 'create'])->name('schedules.create');
+    Route::post('jadwal', [StudentScheduleController::class, 'store'])->name('schedules.store');
+    Route::get('jadwal/{schedule}/edit', [StudentScheduleController::class, 'edit'])->name('schedules.edit');
+    Route::patch('jadwal/{schedule}', [StudentScheduleController::class, 'update'])->name('schedules.update');
+    Route::delete('jadwal/{schedule}', [StudentScheduleController::class, 'destroy'])->name('schedules.destroy');
+
+    Route::get('jadwal-harian', [StudentRoutineController::class, 'index'])->name('routines.index');
+    Route::get('jadwal-harian/tambah', [StudentRoutineController::class, 'create'])->name('routines.create');
+    Route::post('jadwal-harian', [StudentRoutineController::class, 'store'])->name('routines.store');
+    Route::get('jadwal-harian/{routine}/edit', [StudentRoutineController::class, 'edit'])->name('routines.edit');
+    Route::patch('jadwal-harian/{routine}', [StudentRoutineController::class, 'update'])->name('routines.update');
+    Route::delete('jadwal-harian/{routine}', [StudentRoutineController::class, 'destroy'])->name('routines.destroy');
+    Route::patch('jadwal-harian/{routine}/toggle', [StudentRoutineController::class, 'toggle'])->name('routines.toggle');
 
     Route::get('tugas', [StudentTaskController::class, 'index'])->name('tasks.index');
+    Route::get('tugas/tambah', [StudentTaskController::class, 'create'])->name('tasks.create');
+    Route::post('tugas', [StudentTaskController::class, 'store'])->name('tasks.store');
+    Route::get('tugas/{task}/edit', [StudentTaskController::class, 'edit'])->name('tasks.edit');
+    Route::patch('tugas/{task}', [StudentTaskController::class, 'update'])->name('tasks.update');
+    Route::delete('tugas/{task}', [StudentTaskController::class, 'destroy'])->name('tasks.destroy');
     Route::post('tugas/{task}/selesai', [StudentTaskController::class, 'complete'])->name('tasks.complete');
 
     Route::get('kegiatan', [StudentActivityController::class, 'index'])->name('activities.index');
+    Route::get('kegiatan/tambah', [StudentActivityController::class, 'create'])->name('activities.create');
+    Route::post('kegiatan', [StudentActivityController::class, 'store'])->name('activities.store');
+    Route::get('kegiatan/{activity}/edit', [StudentActivityController::class, 'edit'])->name('activities.edit');
+    Route::patch('kegiatan/{activity}', [StudentActivityController::class, 'update'])->name('activities.update');
+    Route::delete('kegiatan/{activity}', [StudentActivityController::class, 'destroy'])->name('activities.destroy');
     Route::get('kalender', StudentCalendarController::class)->name('calendar');
 
     Route::get('notifikasi', [StudentNotificationController::class, 'index'])->name('notifications.index');

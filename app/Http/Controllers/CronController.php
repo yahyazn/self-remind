@@ -12,6 +12,7 @@ class CronController extends Controller
         'setup' => 'ingataja:deploy-setup',
         'routine' => 'ingataja:send-routine-reminders',
         'reminders' => 'ingataja:send-reminders',
+        'schedule' => 'ingataja:send-schedule-reminders',
     ];
 
     public function __invoke(Request $request, string $task): JsonResponse

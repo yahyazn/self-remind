@@ -4,9 +4,10 @@
 
 @section('content')
     <x-page-header :title="$task ? 'Edit Tugas' : 'Tambah Tugas'"
-                   description="Tugas akan muncul di beranda klien sesuai kelasnya." />
+                   :description="$task?->user_id ? 'Tugas pribadi klien. Pemilik tugas tidak dapat diubah.' : 'Tugas akan muncul di beranda klien sesuai kelasnya.'" />
 
     @php
+        $isPersonal = $task?->user_id !== null;
         $classOptions = $classes->mapWithKeys(fn ($class) => [$class->id => $class->label])->all();
         $subjectOptions = $subjects->mapWithKeys(fn ($subject) => [$subject->id => $subject->name.' ('.$subject->code.')'])->all();
     @endphp
@@ -21,12 +22,20 @@
 
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="grid gap-4 sm:grid-cols-2">
+                @if ($isPersonal)
+                    <div class="rounded-xl border border-violet-200 bg-violet-50 p-3 text-sm font-semibold text-violet-800 sm:col-span-2">
+                        Tugas pribadi milik <strong>{{ $task->user?->name ?? 'Klien terhapus' }}</strong>.
+                    </div>
+                @endif
                 <x-form.input name="title" label="Judul tugas" :value="$task?->title" required
                               placeholder="Contoh: Latihan soal pecahan" class="sm:col-span-2" />
-                <x-form.select name="school_class_id" label="Kelas" :options="$classOptions"
-                               :value="$task?->school_class_id" placeholder="Pilih kelas" required />
+                @unless ($isPersonal)
+                    <x-form.select name="school_class_id" label="Kelas" :options="$classOptions"
+                                   :value="$task?->school_class_id" placeholder="Pilih kelas" required />
+                @endunless
                 <x-form.select name="subject_id" label="Mata pelajaran (opsional)" :options="$subjectOptions"
-                               :value="$task?->subject_id" placeholder="Tanpa mapel" />
+                               :value="$task?->subject_id" placeholder="Tanpa mapel"
+                               class="{{ $isPersonal ? 'sm:col-span-2' : '' }}" />
                 <x-form.input name="due_at" type="datetime-local" label="Tenggat waktu" required
                               :value="$task?->due_at?->format('Y-m-d\TH:i')" class="sm:col-span-2" />
                 <div class="sm:col-span-2">

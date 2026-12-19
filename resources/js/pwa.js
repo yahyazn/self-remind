@@ -79,7 +79,18 @@ Alpine.data('pushBanner', () => ({
             return;
         }
 
-        if (window.localStorage.getItem('ingataja-push-dismissed') === '1') {
+        const vapidKey = meta('vapid-public-key');
+
+        if (!vapidKey) {
+            this.message = 'Notifikasi belum siap. Hubungi admin sekolah.';
+            this.visible = true;
+
+            return;
+        }
+
+        const dismissedUntil = Number(window.localStorage.getItem('ingataja-push-dismissed-until') ?? 0);
+
+        if (dismissedUntil > Date.now()) {
             return;
         }
 
@@ -97,7 +108,10 @@ Alpine.data('pushBanner', () => ({
 
     dismiss() {
         this.visible = false;
-        window.localStorage.setItem('ingataja-push-dismissed', '1');
+        window.localStorage.setItem(
+            'ingataja-push-dismissed-until',
+            String(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        );
     },
 
     async enable() {
@@ -153,18 +167,30 @@ Alpine.data('pushBanner', () => ({
             });
 
             if (!response.ok) {
-                throw new Error('Langganan notifikasi gagal disimpan.');
+                const data = await response.json().catch(() => ({}));
+                const validationMessage = data.errors?.endpoint?.[0]
+                    ?? data.errors?.['keys.p256dh']?.[0]
+                    ?? data.errors?.['keys.auth']?.[0];
+
+                throw new Error(validationMessage ?? data.message ?? 'Langganan notifikasi gagal disimpan.');
             }
 
             window.localStorage.removeItem('ingataja-push-dismissed');
+            window.localStorage.removeItem('ingataja-push-dismissed-until');
             this.visible = false;
 
             if (testUrl) {
-                jsonRequest(testUrl, { method: 'POST' }).catch(() => {});
+                const testResponse = await jsonRequest(testUrl, { method: 'POST' });
+
+                if (!testResponse.ok) {
+                    throw new Error('Langganan tersimpan, tetapi notifikasi uji coba gagal dikirim.');
+                }
             }
         } catch (error) {
             console.error('Gagal mengaktifkan notifikasi.', error);
-            this.message = 'Gagal mengaktifkan notifikasi. Coba lagi, ya.';
+            this.message = error instanceof Error && error.message
+                ? error.message
+                : 'Gagal mengaktifkan notifikasi. Coba lagi, ya.';
         } finally {
             this.loading = false;
         }

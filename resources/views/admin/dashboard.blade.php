@@ -50,7 +50,11 @@
                             <div class="min-w-0 flex-1">
                                 <p class="truncate text-sm font-bold text-slate-800">{{ $task->title }}</p>
                                 <p class="mt-0.5 text-xs text-slate-500">
-                                    {{ $task->schoolClass?->label ?? '-' }}
+                                    @if ($task->user_id)
+                                        Pribadi - {{ $task->user?->name ?? 'Klien terhapus' }}
+                                    @else
+                                        {{ $task->schoolClass?->label ?? '-' }}
+                                    @endif
                                     @if ($task->subject)
                                         <span class="mx-1 text-slate-300">/</span>{{ $task->subject->name }}
                                     @endif
@@ -86,8 +90,15 @@
                             <span class="w-11 shrink-0 text-xs font-extrabold text-slate-500">{{ substr($schedule->start_time, 0, 5) }}</span>
                             <x-subject-dot :color="$schedule->subject?->color ?? 'sky'" />
                             <div class="min-w-0 flex-1">
-                                <p class="truncate text-sm font-bold text-slate-800">{{ $schedule->subject?->name ?? '-' }}</p>
-                                <p class="truncate text-xs text-slate-500">{{ $schedule->schoolClass?->label ?? '-' }} - {{ $schedule->room ?? 'Ruang kelas' }}</p>
+                                <p class="truncate text-sm font-bold text-slate-800">{{ $schedule->subject_label }}</p>
+                                <p class="truncate text-xs text-slate-500">
+                                    @if ($schedule->user_id)
+                                        Pribadi - {{ $schedule->user?->name ?? 'Klien terhapus' }}
+                                    @else
+                                        {{ $schedule->schoolClass?->label ?? '-' }}
+                                    @endif
+                                    - {{ $schedule->room ?? 'Ruang kelas' }}
+                                </p>
                             </div>
                         </li>
                     @endforeach
@@ -121,7 +132,9 @@
                                 <p class="truncate text-sm font-bold text-slate-800">{{ $activity->title }}</p>
                                 <p class="mt-0.5 text-xs text-slate-500">
                                     {{ $activity->starts_at->translatedFormat('d M Y, H:i') }}
-                                    @if ($activity->schoolClass)
+                                    @if ($activity->user_id)
+                                        <span class="mx-1 text-slate-300">/</span>Pribadi - {{ $activity->user?->name ?? 'Klien terhapus' }}
+                                    @elseif ($activity->schoolClass)
                                         <span class="mx-1 text-slate-300">/</span>{{ $activity->schoolClass->name }}
                                     @else
                                         <span class="mx-1 text-slate-300">/</span>Semua kelas

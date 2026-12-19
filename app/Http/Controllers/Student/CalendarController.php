@@ -25,26 +25,22 @@ class CalendarController extends Controller
 
         $events = [];
 
-        $schedules = $classId
-            ? Schedule::with('subject')
-                ->where('school_class_id', $classId)
-                ->ordered()
-                ->get()
-                ->groupBy('day_of_week')
-            : collect();
+        $schedules = Schedule::with('subject')
+            ->visibleTo($user)
+            ->ordered()
+            ->get()
+            ->groupBy('day_of_week');
 
-        $activities = Activity::forClass($classId)
+        $activities = Activity::visibleTo($user)
             ->whereBetween('starts_at', [$start, $end])
             ->orderBy('starts_at')
             ->get();
 
-        $tasks = $classId
-            ? Task::with('subject')
-                ->where('school_class_id', $classId)
-                ->whereBetween('due_at', [$start, $end])
-                ->orderBy('due_at')
-                ->get()
-            : collect();
+        $tasks = Task::with('subject')
+            ->visibleTo($user)
+            ->whereBetween('due_at', [$start, $end])
+            ->orderBy('due_at')
+            ->get();
 
         $doneTaskIds = TaskCompletion::where('user_id', $user->id)
             ->whereIn('task_id', $tasks->pluck('id'))
@@ -63,8 +59,8 @@ class CalendarController extends Controller
             foreach ($schedules->get($date->isoWeekday(), collect()) as $schedule) {
                 $events[$key][] = [
                     'type' => 'jadwal',
-                    'title' => $schedule->subject?->name ?? 'Mata pelajaran',
-                    'subtitle' => trim(($schedule->room ?? 'Ruang kelas').' - '.($schedule->teacher ?? '')),
+                    'title' => $schedule->subject_label,
+                    'subtitle' => trim(($schedule->user_id ? 'Pribadi - ' : '').($schedule->room ?? 'Ruang kelas').' - '.($schedule->teacher ?? '')),
                     'time' => $schedule->time_range,
                     'color' => $schedule->subject?->color ?? 'sky',
                     'sort' => $schedule->start_time,
@@ -76,7 +72,7 @@ class CalendarController extends Controller
                 $events[$key][] = [
                     'type' => 'kegiatan',
                     'title' => $activity->title,
-                    'subtitle' => $activity->schoolClass?->label ?? 'Semua kelas',
+                    'subtitle' => $activity->user_id ? 'Kegiatan pribadi' : ($activity->schoolClass?->label ?? 'Semua kelas'),
                     'time' => $activity->is_all_day ? 'Sepanjang hari' : $activity->starts_at->format('H:i'),
                     'color' => 'emerald',
                     'sort' => $activity->starts_at->format('H:i:s'),
@@ -88,7 +84,7 @@ class CalendarController extends Controller
                 $events[$key][] = [
                     'type' => 'tugas',
                     'title' => $task->title,
-                    'subtitle' => $task->subject?->name ?? 'Tugas kelas',
+                    'subtitle' => $task->subject?->name ?? ($task->user_id ? 'Tugas pribadi' : 'Tugas kelas'),
                     'time' => 'Tenggat '.$task->due_at->format('H:i'),
                     'color' => 'amber',
                     'sort' => $task->due_at->format('H:i:s'),

@@ -3,7 +3,12 @@
 @section('title', 'Progres Tugas')
 
 @section('content')
-    <x-page-header :title="$task->title" :description="'Progres penyelesaian tugas '.$task->schoolClass?->label.'.'">
+    @php
+        $isPersonal = $task->user_id !== null;
+    @endphp
+
+    <x-page-header :title="$task->title"
+                   :description="$isPersonal ? 'Progres tugas pribadi '.($task->user?->name ?? 'klien').'.' : 'Progres penyelesaian tugas '.$task->schoolClass?->label.'.'">
         <x-slot:actions>
             <a href="{{ route('admin.tasks.index') }}"
                class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-extrabold text-slate-700 hover:bg-slate-50">
@@ -14,7 +19,7 @@
     </x-page-header>
 
     <div class="grid gap-4 sm:grid-cols-3">
-        <x-stat-card icon="users" label="Klien di kelas" :value="$total" tone="sky" />
+        <x-stat-card icon="users" :label="$isPersonal ? 'Pemilik tugas' : 'Klien di kelas'" :value="$total" tone="sky" />
         <x-stat-card icon="check-circle" label="Sudah selesai" :value="$completed" tone="emerald" />
         <x-stat-card icon="chart-bar" label="Persentase" :value="$percent.'%'" tone="amber" />
     </div>
@@ -22,7 +27,7 @@
     <section class="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-                <h3 class="text-base font-extrabold text-slate-900">Progres kelas</h3>
+                <h3 class="text-base font-extrabold text-slate-900">{{ $isPersonal ? 'Progres tugas' : 'Progres kelas' }}</h3>
                 <p class="text-sm text-slate-500">
                     Tenggat {{ $task->due_at->translatedFormat('l, d M Y, H:i') }}
                     @if ($task->subject)
@@ -40,13 +45,14 @@
 
     <section class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-100 px-5 py-4">
-            <h3 class="text-base font-extrabold text-slate-900">Daftar klien</h3>
+            <h3 class="text-base font-extrabold text-slate-900">{{ $isPersonal ? 'Pemilik tugas' : 'Daftar klien' }}</h3>
         </div>
 
         @if ($students->isEmpty())
             <div class="p-4">
-                <x-empty-state icon="users" title="Belum ada klien di kelas ini"
-                               message="Tambahkan klien ke kelas untuk melihat progres tugas." />
+                <x-empty-state icon="users"
+                               :title="$isPersonal ? 'Pemilik tugas tidak ditemukan' : 'Belum ada klien di kelas ini'"
+                               :message="$isPersonal ? 'Akun pemilik tugas sudah tidak tersedia.' : 'Tambahkan klien ke kelas untuk melihat progres tugas.'" />
             </div>
         @else
             <ul class="divide-y divide-slate-100">

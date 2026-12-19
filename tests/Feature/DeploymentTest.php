@@ -127,6 +127,15 @@ class DeploymentTest extends TestCase
             ->assertJson(['ok' => true]);
     }
 
+    public function test_cron_endpoint_runs_schedule_reminders(): void
+    {
+        config(['app.cron_token' => 'rahasia-cron']);
+
+        $this->getJson('/internal/cron/schedule', ['X-Cron-Token' => 'rahasia-cron'])
+            ->assertOk()
+            ->assertJson(['ok' => true]);
+    }
+
     public function test_cron_endpoint_runs_deploy_setup(): void
     {
         config([

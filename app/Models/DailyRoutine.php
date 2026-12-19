@@ -55,6 +55,11 @@ class DailyRoutine extends Model
         return $query->where('user_id', $userId);
     }
 
+    public function isOwnedBy(User $user): bool
+    {
+        return (int) $this->user_id === $user->id;
+    }
+
     public function appliesOn(int $dayOfWeek): bool
     {
         if (blank($this->days_of_week)) {

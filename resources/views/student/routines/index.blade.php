@@ -4,8 +4,13 @@
 
 @section('content')
     <x-page-header title="Jadwal Harian"
-                   description="Rutinitas harianmu berlaku setiap hari. Pengingat dikirim 10 menit sebelum kegiatan.">
+                   description="Atur rutinitas harianmu sendiri. Pengingat dikirim sebelum kegiatan dimulai.">
         <x-slot:actions>
+            <a href="{{ route('student.routines.create') }}"
+               class="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-extrabold text-white hover:bg-sky-700">
+                <x-heroicon-o-plus class="size-5" aria-hidden="true" />
+                Tambah jadwal
+            </a>
             <a href="{{ route('student.schedule') }}"
                class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-extrabold text-slate-700 hover:bg-slate-50">
                 <x-heroicon-o-calendar-days class="size-5" aria-hidden="true" />
@@ -16,7 +21,7 @@
 
     @if ($routines->isEmpty())
         <x-empty-state icon="clock" title="Belum ada jadwal harian"
-                       message="Admin belum menambahkan rutinitas harian untuk akunmu." />
+                       message="Tambahkan rutinitas harian pertamamu agar pengingat bisa dikirim." />
     @else
         <div class="grid gap-3 sm:grid-cols-3">
             <x-stat-card icon="clock" label="Total kegiatan" :value="$routines->count()" tone="sky" />
@@ -76,6 +81,32 @@
                                 <x-heroicon-o-bell class="size-4" aria-hidden="true" />
                                 Pengingat {{ $routine->reminder_minutes_before }} menit sebelum kegiatan
                             </p>
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                <a href="{{ route('student.routines.edit', $routine) }}"
+                                   class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-700 hover:bg-slate-50">
+                                    <x-heroicon-o-pencil-square class="size-4" aria-hidden="true" />
+                                    Edit
+                                </a>
+                                <form method="POST" action="{{ route('student.routines.toggle', $routine) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit"
+                                            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-700 hover:bg-slate-50">
+                                        <x-heroicon-o-power class="size-4" aria-hidden="true" />
+                                        Nonaktifkan
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ route('student.routines.destroy', $routine) }}"
+                                      onsubmit="return confirm('Hapus jadwal harian ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                            class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-extrabold text-rose-600 hover:bg-rose-50">
+                                        <x-heroicon-o-trash class="size-4" aria-hidden="true" />
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     </li>
                 @endforeach

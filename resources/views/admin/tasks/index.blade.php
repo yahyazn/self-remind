@@ -56,6 +56,9 @@
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <h3 class="font-extrabold text-slate-900">{{ $task->title }}</h3>
+                                @if ($task->user_id)
+                                    <x-badge tone="violet">Pribadi</x-badge>
+                                @endif
                                 @if ($overdue)
                                     <x-badge tone="rose">Lewat tenggat</x-badge>
                                 @else
@@ -65,7 +68,11 @@
                             <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                                 <span class="inline-flex items-center gap-1">
                                     <x-heroicon-o-academic-cap class="size-4" aria-hidden="true" />
-                                    {{ $task->schoolClass?->label ?? '-' }}
+                                    @if ($task->user_id)
+                                        Pribadi - {{ $task->user?->name ?? 'Klien terhapus' }}
+                                    @else
+                                        {{ $task->schoolClass?->label ?? '-' }}
+                                    @endif
                                 </span>
                                 @if ($task->subject)
                                     <span class="inline-flex items-center gap-1">
@@ -85,7 +92,7 @@
 
                         <div class="text-right">
                             <p class="text-2xl font-extrabold text-slate-900">{{ $task->completions_count }}</p>
-                            <p class="text-xs font-bold text-slate-500">klien selesai</p>
+                            <p class="text-xs font-bold text-slate-500">{{ $task->user_id ? 'selesai' : 'klien selesai' }}</p>
                         </div>
                     </div>
 

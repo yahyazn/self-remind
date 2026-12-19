@@ -3,7 +3,7 @@
 @section('title', 'Jadwal Pelajaran')
 
 @section('content')
-    <x-page-header title="Jadwal Pelajaran" description="Susun jadwal mingguan untuk setiap kelas.">
+    <x-page-header title="Jadwal Pelajaran" description="Susun jadwal kelas dan kelola jadwal pribadi klien.">
         <x-slot:actions>
             <a href="{{ route('admin.schedules.create') }}"
                class="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-sky-700">
@@ -63,11 +63,18 @@
                             <tr class="hover:bg-slate-50/70">
                                 <td class="px-4 py-3 font-bold text-slate-700">{{ $schedule->day_name }}</td>
                                 <td class="px-4 py-3 text-slate-600">{{ $schedule->time_range }}</td>
-                                <td class="px-4 py-3 text-slate-600">{{ $schedule->schoolClass?->label ?? '-' }}</td>
+                                <td class="px-4 py-3 text-slate-600">
+                                    @if ($schedule->user_id)
+                                        <x-badge tone="violet">Pribadi</x-badge>
+                                        <span class="ml-1 font-semibold text-slate-700">{{ $schedule->user?->name ?? 'Klien terhapus' }}</span>
+                                    @else
+                                        {{ $schedule->schoolClass?->label ?? '-' }}
+                                    @endif
+                                </td>
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-2.5">
                                         <x-subject-dot :color="$schedule->subject?->color ?? 'sky'" />
-                                        <span class="font-bold text-slate-800">{{ $schedule->subject?->name ?? '-' }}</span>
+                                        <span class="font-bold text-slate-800">{{ $schedule->subject_label }}</span>
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 text-xs text-slate-500">
@@ -83,7 +90,7 @@
                                             <x-heroicon-o-pencil-square class="size-5" aria-hidden="true" />
                                         </a>
                                         <form method="POST" action="{{ route('admin.schedules.destroy', $schedule) }}"
-                                              onsubmit="return confirm('Hapus jadwal {{ $schedule->subject?->name }} hari {{ $schedule->day_name }}?')">
+                                              onsubmit="return confirm('Hapus jadwal {{ $schedule->subject_label }} hari {{ $schedule->day_name }}?')">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" title="Hapus jadwal"
@@ -106,11 +113,23 @@
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="text-xs font-extrabold uppercase tracking-wide text-sky-600">{{ $schedule->day_name }}, {{ $schedule->time_range }}</p>
-                            <p class="mt-1 flex items-center gap-2 font-extrabold text-slate-800">
-                                <x-subject-dot :color="$schedule->subject?->color ?? 'sky'" />
-                                {{ $schedule->subject?->name ?? '-' }}
+                            <div class="flex flex-wrap items-center gap-2">
+                                <p class="mt-1 flex items-center gap-2 font-extrabold text-slate-800">
+                                    <x-subject-dot :color="$schedule->subject?->color ?? 'sky'" />
+                                    {{ $schedule->subject_label }}
+                                </p>
+                                @if ($schedule->user_id)
+                                    <x-badge tone="violet">Pribadi</x-badge>
+                                @endif
+                            </div>
+                            <p class="mt-1 text-xs text-slate-500">
+                                @if ($schedule->user_id)
+                                    {{ $schedule->user?->name ?? 'Klien terhapus' }}
+                                @else
+                                    {{ $schedule->schoolClass?->label ?? '-' }}
+                                @endif
+                                - {{ $schedule->room ?: 'Ruang kelas' }}
                             </p>
-                            <p class="mt-1 text-xs text-slate-500">{{ $schedule->schoolClass?->label }} - {{ $schedule->room ?: 'Ruang kelas' }}</p>
                         </div>
                         <div class="flex shrink-0 items-center gap-1">
                             <a href="{{ route('admin.schedules.edit', $schedule) }}" aria-label="Edit jadwal"

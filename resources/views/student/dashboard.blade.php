@@ -64,7 +64,12 @@
                             </div>
                             <div class="relative flex-1 border-l-2 border-slate-100 pl-4">
                                 <span class="absolute -left-1.5 top-1.5 size-3 rounded-full border-2 border-white bg-sky-500"></span>
-                                <p class="text-sm font-bold text-slate-800">{{ $schedule->subject?->name ?? '-' }}</p>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <p class="text-sm font-bold text-slate-800">{{ $schedule->subject_label }}</p>
+                                    @if ($schedule->user_id)
+                                        <x-badge tone="violet">Pribadi</x-badge>
+                                    @endif
+                                </div>
                                 <p class="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-500">
                                     <span class="inline-flex items-center gap-1">
                                         <x-heroicon-o-map-pin class="size-3.5" aria-hidden="true" />
@@ -114,7 +119,12 @@
                                 </button>
                             </form>
                             <div class="min-w-0 flex-1">
-                                <p class="text-sm font-bold {{ $done ? 'text-slate-400 line-through' : 'text-slate-800' }}">{{ $task->title }}</p>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <p class="text-sm font-bold {{ $done ? 'text-slate-400 line-through' : 'text-slate-800' }}">{{ $task->title }}</p>
+                                    @if ($task->user_id)
+                                        <x-badge tone="violet">Pribadi</x-badge>
+                                    @endif
+                                </div>
                                 <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
                                     <span class="inline-flex items-center gap-1">
                                         <x-heroicon-o-clock class="size-3.5" aria-hidden="true" />

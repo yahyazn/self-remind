@@ -21,19 +21,19 @@ class DashboardController extends Controller
             'activities' => Activity::whereBetween('starts_at', [now(), now()->addDays(7)])->count(),
         ];
 
-        $upcomingTasks = Task::with(['schoolClass', 'subject'])
+        $upcomingTasks = Task::with(['schoolClass', 'subject', 'user'])
             ->where('due_at', '>=', now())
             ->orderBy('due_at')
             ->limit(6)
             ->get();
 
-        $todaySchedules = Schedule::with(['schoolClass', 'subject'])
+        $todaySchedules = Schedule::with(['schoolClass', 'subject', 'user'])
             ->where('day_of_week', now()->isoWeekday())
             ->ordered()
             ->limit(8)
             ->get();
 
-        $recentActivities = Activity::with('schoolClass')
+        $recentActivities = Activity::with(['schoolClass', 'user'])
             ->upcoming()
             ->limit(5)
             ->get();

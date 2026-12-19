@@ -19,33 +19,33 @@ class DashboardController extends Controller
         $classId = $user->school_class_id;
 
         $todaySchedules = Schedule::with('subject')
-            ->forClass($classId)
+            ->visibleTo($user)
             ->where('day_of_week', now()->isoWeekday())
             ->ordered()
             ->get();
 
-        $todayActivities = Activity::forClass($classId)
+        $todayActivities = Activity::visibleTo($user)
             ->whereDate('starts_at', today())
             ->orderBy('starts_at')
             ->get();
 
         $upcomingTasks = Task::with(['subject', 'completions' => fn ($query) => $query->where('user_id', $user->id)])
-            ->forClass($classId)
+            ->visibleTo($user)
             ->where('due_at', '>=', now()->startOfDay())
             ->orderBy('due_at')
             ->limit(5)
             ->get();
 
         $overdueTasks = Task::with(['subject', 'completions' => fn ($query) => $query->where('user_id', $user->id)])
-            ->forClass($classId)
+            ->visibleTo($user)
             ->where('due_at', '<', now())
             ->orderByDesc('due_at')
             ->limit(3)
             ->get();
 
-        $totalTasks = Task::forClass($classId)->count();
+        $totalTasks = Task::visibleTo($user)->count();
         $completedTasks = TaskCompletion::where('user_id', $user->id)
-            ->whereHas('task', fn ($query) => $query->forClass($classId))
+            ->whereHas('task', fn ($query) => $query->visibleTo($user))
             ->count();
         $progress = $totalTasks > 0 ? (int) round($completedTasks / $totalTasks * 100) : 0;
 

@@ -41,7 +41,8 @@ class SendReminders extends Command
             ->each(function (Task $task) use ($now, &$sent) {
                 $students = User::where('role', User::ROLE_STUDENT)
                     ->where('is_active', true)
-                    ->where('school_class_id', $task->school_class_id)
+                    ->when($task->user_id, fn ($query) => $query->whereKey($task->user_id))
+                    ->when(! $task->user_id, fn ($query) => $query->where('school_class_id', $task->school_class_id))
                     ->whereDoesntHave('taskCompletions', fn ($query) => $query->where('task_id', $task->id))
                     ->get();
 
@@ -83,7 +84,9 @@ class SendReminders extends Command
             ->each(function (Activity $activity) use ($now, &$sent) {
                 $students = User::where('role', User::ROLE_STUDENT)
                     ->where('is_active', true)
-                    ->when($activity->school_class_id, fn ($query) => $query->where('school_class_id', $activity->school_class_id))
+                    ->when($activity->user_id, fn ($query) => $query->whereKey($activity->user_id))
+                    ->when(! $activity->user_id && $activity->school_class_id, fn ($query) => $query
+                        ->where('school_class_id', $activity->school_class_id))
                     ->get();
 
                 foreach ($students as $student) {
