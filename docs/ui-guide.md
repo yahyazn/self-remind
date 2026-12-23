@@ -40,6 +40,7 @@ Warna mata pelajaran disimpan pada kolom `subjects.color` dan ditampilkan melalu
 - `x-badge`: status (aktif, nonaktif, selesai, terlambat).
 - `x-subject-dot`: penanda warna mata pelajaran.
 - `x-empty-state`: pesan saat data kosong dengan aksi opsional.
+- `x-lifestyle-chart`: grafik garis tren persentase checklist gaya hidup per hari (SVG server-side) dengan tabel rincian di dalam `<details>`.
 - `x-form.input`, `x-form.select`, `x-form.textarea`, `x-form.checkbox`: kontrol form dengan label dan pesan error.
 - Heroicons: seluruh ikon memakai SVG Heroicons, bukan emoji.
 
@@ -52,11 +53,13 @@ Warna mata pelajaran disimpan pada kolom `subjects.color` dan ditampilkan melalu
 - Kelas, mata pelajaran, jadwal, kegiatan, tugas, pengumuman: CRUD dengan tabel responsif.
 - Jadwal harian: daftar rutinitas per klien, tambah/edit, aktif/nonaktif, dan pengaturan pengingat.
 - Jadwal pelajaran: jadwal kelas dan jadwal pribadi klien (badge Pribadi beserta nama pemilik).
+- Checklist gaya hidup: input entri (klien, tanggal, target harian, kegiatan, sudah dilakukan ya/tidak, catatan), ringkasan statistik, grafik garis tren perkembangan per klien, dan riwayat checklist.
 - Progres tugas: ringkasan klien yang sudah/belum selesai; tugas pribadi menampilkan pemiliknya.
 
 ### Klien
 
-- Beranda: sapaan, progres tugas, jadwal hari ini, kegiatan terdekat, pengumuman, banner push.
+- Beranda: sapaan, progres tugas, grafik perkembangan gaya hidup 7 hari terakhir, jadwal hari ini, kegiatan terdekat, pengumuman, banner push.
+- Gaya Hidup: grafik garis tren perkembangan checklist (read-only) dengan pilihan periode 7/14/30 hari serta riwayat checklist per tanggal.
 - Jadwal: jadwal kelas dan jadwal pribadi per hari dengan warna mapel; tombol tambah/edit/hapus untuk jadwal pribadi.
 - Jadwal harian: timeline rutinitas, penanda kegiatan sekarang/berikutnya, info pengingat, serta tombol tambah/edit/nonaktifkan/hapus.
 - Tugas: daftar tugas kelas dan pribadi, filter status, tombol selesai/batal, serta tambah/edit/hapus tugas pribadi.

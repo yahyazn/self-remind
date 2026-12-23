@@ -9,6 +9,7 @@
             ['label' => 'Mata Pelajaran', 'icon' => 'book-open', 'pattern' => 'admin.subjects.*', 'route' => 'admin.subjects.index'],
             ['label' => 'Jadwal', 'icon' => 'calendar-days', 'pattern' => 'admin.schedules.*', 'route' => 'admin.schedules.index'],
             ['label' => 'Jadwal Harian', 'icon' => 'clock', 'pattern' => 'admin.routines.*', 'route' => 'admin.routines.index'],
+            ['label' => 'Gaya Hidup', 'icon' => 'heart', 'pattern' => 'admin.lifestyle.*', 'route' => 'admin.lifestyle.index'],
             ['label' => 'Kegiatan', 'icon' => 'sparkles', 'pattern' => 'admin.activities.*', 'route' => 'admin.activities.index'],
             ['label' => 'Tugas', 'icon' => 'clipboard-document-check', 'pattern' => 'admin.tasks.*', 'route' => 'admin.tasks.index'],
             ['label' => 'Pengumuman', 'icon' => 'megaphone', 'pattern' => 'admin.announcements.*', 'route' => 'admin.announcements.index'],
@@ -20,6 +21,7 @@
             ['label' => 'Tugas', 'icon' => 'clipboard-document-check', 'pattern' => 'student.tasks.*', 'route' => 'student.tasks.index'],
             ['label' => 'Kegiatan', 'icon' => 'sparkles', 'pattern' => 'student.activities.*', 'route' => 'student.activities.index'],
             ['label' => 'Kalender', 'icon' => 'calendar', 'pattern' => 'student.calendar', 'route' => 'student.calendar'],
+            ['label' => 'Gaya Hidup', 'icon' => 'heart', 'pattern' => 'student.lifestyle.*', 'route' => 'student.lifestyle.index'],
             ['label' => 'Notifikasi', 'icon' => 'bell', 'pattern' => 'student.notifications.*', 'route' => 'student.notifications.index'],
         ];
 @endphp

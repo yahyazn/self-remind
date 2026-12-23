@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ActivityController as AdminActivityController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\DailyRoutineController as AdminDailyRoutineController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
+use App\Http\Controllers\Admin\LifestyleChecklistController as AdminLifestyleChecklistController;
 use App\Http\Controllers\Admin\ScheduleController as AdminScheduleController;
 use App\Http\Controllers\Admin\SchoolClassController as AdminSchoolClassController;
 use App\Http\Controllers\Admin\StudentController as AdminStudentController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\Student\ActivityController as StudentActivityController;
 use App\Http\Controllers\Student\CalendarController as StudentCalendarController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboard;
+use App\Http\Controllers\Student\LifestyleController as StudentLifestyleController;
 use App\Http\Controllers\Student\NotificationController as StudentNotificationController;
 use App\Http\Controllers\Student\RoutineController as StudentRoutineController;
 use App\Http\Controllers\Student\ScheduleController as StudentScheduleController;
@@ -72,6 +74,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::patch('routines/{routine}/toggle', [AdminDailyRoutineController::class, 'toggle'])->name('routines.toggle');
     Route::resource('routines', AdminDailyRoutineController::class)->except('show')->parameters(['routines' => 'routine']);
+
+    Route::get('lifestyle', [AdminLifestyleChecklistController::class, 'index'])->name('lifestyle.index');
+    Route::get('lifestyle/tambah', [AdminLifestyleChecklistController::class, 'create'])->name('lifestyle.create');
+    Route::post('lifestyle', [AdminLifestyleChecklistController::class, 'store'])->name('lifestyle.store');
+    Route::get('lifestyle/{checklist}/edit', [AdminLifestyleChecklistController::class, 'edit'])->name('lifestyle.edit');
+    Route::patch('lifestyle/{checklist}', [AdminLifestyleChecklistController::class, 'update'])->name('lifestyle.update');
+    Route::delete('lifestyle/{checklist}', [AdminLifestyleChecklistController::class, 'destroy'])->name('lifestyle.destroy');
 });
 
 Route::middleware(['auth', 'role:student'])->prefix('klien')->name('student.')->group(function () {
@@ -107,6 +116,8 @@ Route::middleware(['auth', 'role:student'])->prefix('klien')->name('student.')->
     Route::patch('kegiatan/{activity}', [StudentActivityController::class, 'update'])->name('activities.update');
     Route::delete('kegiatan/{activity}', [StudentActivityController::class, 'destroy'])->name('activities.destroy');
     Route::get('kalender', StudentCalendarController::class)->name('calendar');
+
+    Route::get('gaya-hidup', [StudentLifestyleController::class, 'index'])->name('lifestyle.index');
 
     Route::get('notifikasi', [StudentNotificationController::class, 'index'])->name('notifications.index');
     Route::post('notifikasi/baca-semua', [StudentNotificationController::class, 'markAllAsRead'])->name('notifications.read-all');

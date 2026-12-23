@@ -7,6 +7,7 @@ IngatAja menggunakan relasi utama berikut:
 - Satu mata pelajaran dapat dipakai pada banyak jadwal dan tugas.
 - Satu tugas memiliki banyak catatan penyelesaian (satu per klien).
 - Satu klien memiliki banyak jadwal harian.
+- Satu klien memiliki banyak entri checklist gaya hidup yang dicatat admin; setiap entri berisi satu kegiatan dengan target harian, status selesai, dan catatan.
 - Notifikasi dan langganan push terhubung ke pengguna.
 - `reminder_deliveries` mencegah pengingat yang sama terkirim berulang pada hari yang sama.
 
@@ -28,6 +29,7 @@ erDiagram
     USERS ||--o{ PUSH_SUBSCRIPTIONS : "memiliki"
     USERS ||--o{ NOTIFICATIONS : "menerima"
     USERS ||--o{ DAILY_ROUTINES : "memiliki"
+    USERS ||--o{ LIFESTYLE_CHECKLISTS : "memiliki"
     USERS ||--o{ REMINDER_DELIVERIES : "menerima"
 
     TASKS ||--o{ TASK_COMPLETIONS : "diselesaikan"
@@ -125,6 +127,15 @@ erDiagram
         integer sort_order
         string source_file "nullable"
     }
+    LIFESTYLE_CHECKLISTS {
+        bigint id PK
+        bigint user_id FK
+        date date
+        string daily_target
+        string activity
+        boolean is_done
+        text notes "nullable"
+    }
 
     PUSH_SUBSCRIPTIONS {
         bigint id PK
@@ -162,6 +173,7 @@ erDiagram
 - `daily_routines.days_of_week` bernilai `null` untuk jadwal setiap hari; jika diisi, berisi nomor hari ISO 1-7.
 - `daily_routines` memiliki kombinasi unik `user_id` + `start_time` + `title` untuk mencegah duplikat hasil import.
 - `task_completions` memiliki kombinasi unik `task_id` + `user_id` agar satu klien hanya punya satu catatan per tugas.
+- `lifestyle_checklists` menyimpan satu entri per kegiatan: `user_id` (klien), `date`, `daily_target`, `activity`, `is_done`, dan `notes` opsional; indeks `[user_id, date]` dipakai untuk grafik tren harian.
 - `push_subscriptions` adalah tabel polimorfik dari paket Web Push.
 - `notifications` adalah tabel bawaan Laravel untuk notifikasi database.
 - Semua foreign key utama memakai `cascadeOnDelete`, kecuali relasi pembuat data yang dibuat `nullOnDelete` sesuai migrasi.

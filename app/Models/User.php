@@ -52,6 +52,11 @@ class User extends Authenticatable
         return $this->hasMany(DailyRoutine::class);
     }
 
+    public function lifestyleChecklists(): HasMany
+    {
+        return $this->hasMany(LifestyleChecklist::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;

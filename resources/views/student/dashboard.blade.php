@@ -39,6 +39,30 @@
         </div>
     </div>
 
+    <section class="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <x-heroicon-o-heart class="size-5 text-emerald-600" aria-hidden="true" />
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900">Perkembangan Gaya Hidup</h3>
+                    <p class="text-sm text-slate-500">Persentase checklist harian 7 hari terakhir.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <x-badge :tone="$lifestyleSummary['average'] >= 80 ? 'emerald' : ($lifestyleSummary['average'] >= 50 ? 'amber' : 'rose')">
+                    Rata-rata {{ $lifestyleSummary['average'] }}%
+                </x-badge>
+                <a href="{{ route('student.lifestyle.index') }}" class="text-sm font-bold text-sky-700 hover:text-sky-800">Lihat detail</a>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <x-lifestyle-chart :series="$lifestyleSeries" title="Grafik perkembangan gaya hidup 7 hari terakhir"
+                               empty-title="Belum ada checklist gaya hidup"
+                               empty-message="Checklist akan tampil di sini setelah admin mengisi target dan kegiatan harianmu." />
+        </div>
+    </section>
+
     <div class="mt-5 grid gap-5 lg:grid-cols-2">
         <section class="rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">

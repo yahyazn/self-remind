@@ -57,6 +57,8 @@ php artisan migrate --force
 
 Migrasi `2026_12_20_000001_add_personal_ownership_to_school_data` menambahkan kepemilikan pribadi untuk tugas, kegiatan, dan jadwal pelajaran.
 
+Migrasi `2026_12_23_000001_create_lifestyle_checklists_table` menambahkan tabel `lifestyle_checklists` untuk checklist gaya hidup klien (input admin) beserta grafik perkembangannya di sisi admin dan klien. Jalankan `php artisan migrate --force` setelah deploy agar tabel tersedia di database produksi.
+
 Untuk scheduler, opsi yang tersedia:
 
 - Jika runtime Wasmer mendukung cron/scheduler, jalankan `php artisan schedule:run` setiap menit.
@@ -71,6 +73,7 @@ Tanpa scheduler yang berjalan, pengingat otomatis dan Web Push tidak akan terkir
 ## 5. Pemeriksaan sebelum membuka akses
 
 - Uji login admin, hak akses admin/klien, HTTPS, dan cookie sesi.
+- Uji menu **Gaya Hidup**: admin menambah checklist untuk klien, grafik tren muncul di halaman admin dan halaman klien (`/klien/gaya-hidup`) serta kartu ringkas di beranda klien.
 - Pastikan login demo tidak ditampilkan. Pengaturan `SHOW_DEMO_ACCOUNT=false` dan `SEED_DEMO=false` tidak menghapus akun demo yang mungkin sudah ada; nonaktifkan atau hapus akun demo lama sebelum membuka akses.
 - Siapkan backup database berkala dan uji pemulihannya sebelum menyimpan data nyata.
 - Aplikasi ditujukan untuk pengguna usia 7–18 tahun. Pastikan izin yang diperlukan, pembatasan akses, retensi data, dan kebijakan privasi sudah ditetapkan sebelum memasukkan data siswa.

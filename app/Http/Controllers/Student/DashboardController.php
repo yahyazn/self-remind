@@ -8,6 +8,7 @@ use App\Models\Announcement;
 use App\Models\Schedule;
 use App\Models\Task;
 use App\Models\TaskCompletion;
+use App\Services\LifestyleProgress;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -55,6 +56,10 @@ class DashboardController extends Controller
             ->limit(3)
             ->get();
 
+        $lifestyleProgress = app(LifestyleProgress::class);
+        $lifestyleSeries = $lifestyleProgress->series($user, now()->subDays(6)->startOfDay(), now()->startOfDay());
+        $lifestyleSummary = $lifestyleProgress->summary($lifestyleSeries);
+
         return view('student.dashboard', compact(
             'user',
             'todaySchedules',
@@ -65,6 +70,8 @@ class DashboardController extends Controller
             'completedTasks',
             'progress',
             'announcements',
+            'lifestyleSeries',
+            'lifestyleSummary',
         ));
     }
 }
