@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0ea5e9">
-    <meta name="vapid-public-key" content="{{ config('webpush.vapid.public_key') }}">
+    <meta name="vapid-public-key" content="{{ trim((string) config('webpush.vapid.public_key')) }}">
     <meta name="unread-count-url" content="{{ route('notifications.unread-count') }}">
     <meta name="push-subscribe-url" content="{{ route('push.subscribe') }}">
     <meta name="push-unsubscribe-url" content="{{ route('push.unsubscribe') }}">

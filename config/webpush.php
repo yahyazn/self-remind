@@ -2,6 +2,23 @@
 
 use NotificationChannels\WebPush\PushSubscription;
 
+$vapidValue = static function (string $key): ?string {
+    $value = env($key);
+
+    if (! is_string($value)) {
+        return null;
+    }
+
+    $value = trim($value);
+    $value = trim($value, "\"'");
+    $value = preg_replace('/^'.preg_quote($key, '/').'\s*=\s*/i', '', $value) ?? $value;
+    $value = trim($value);
+    $value = trim($value, "\"'");
+    $value = preg_replace('/\s+/', '', $value) ?? $value;
+
+    return $value === '' ? null : $value;
+};
+
 return [
 
     /**
@@ -9,9 +26,9 @@ return [
      * These keys must be safely stored and should not change.
      */
     'vapid' => [
-        'subject' => env('VAPID_SUBJECT'),
-        'public_key' => env('VAPID_PUBLIC_KEY'),
-        'private_key' => env('VAPID_PRIVATE_KEY'),
+        'subject' => $vapidValue('VAPID_SUBJECT'),
+        'public_key' => $vapidValue('VAPID_PUBLIC_KEY'),
+        'private_key' => $vapidValue('VAPID_PRIVATE_KEY'),
         'pem_file' => env('VAPID_PEM_FILE'),
     ],
 

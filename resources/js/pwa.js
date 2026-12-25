@@ -4,14 +4,41 @@ const meta = (name) => document.querySelector(`meta[name="${name}"]`)?.content ?
 
 const csrfToken = () => meta('csrf-token') ?? '';
 
+function normalizeVapidKey(value) {
+    if (typeof value !== 'string') {
+        return '';
+    }
+
+    return value
+        .trim()
+        .replace(/^['"]+|['"]+$/g, '')
+        .trim()
+        .replace(/^VAPID_PUBLIC_KEY\s*=\s*/i, '')
+        .trim()
+        .replace(/^['"]+|['"]+$/g, '')
+        .replace(/\s+/g, '')
+        .replace(/-/g, '+')
+        .replace(/_/g, '/')
+        .replace(/=+$/g, '');
+}
+
 function urlBase64ToUint8Array(base64String) {
-    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-    const rawData = window.atob(base64);
+    const base64 = normalizeVapidKey(base64String);
+
+    if (!base64 || !/^[A-Za-z0-9+/]+$/.test(base64) || base64.length % 4 === 1) {
+        throw new Error('Kunci notifikasi publik tidak valid. Hubungi admin sekolah.');
+    }
+
+    const padding = '='.repeat((4 - (base64.length % 4)) % 4);
+    const rawData = window.atob(base64 + padding);
     const outputArray = new Uint8Array(rawData.length);
 
     for (let i = 0; i < rawData.length; i += 1) {
         outputArray[i] = rawData.charCodeAt(i);
+    }
+
+    if (outputArray.length !== 65 || outputArray[0] !== 0x04) {
+        throw new Error('Kunci notifikasi publik tidak valid. Hubungi admin sekolah.');
     }
 
     return outputArray;
